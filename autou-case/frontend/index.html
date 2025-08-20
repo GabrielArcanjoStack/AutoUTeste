@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoU - Assistente de Emails 🤖</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-box {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .bot-msg, .user-msg, .alert-msg {
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin: 6px;
+            max-width: 75%;
+            animation: fadeIn 0.4s ease-in;
+        }
+        .bot-msg {
+            background: #1d4ed8;
+            color: #fff;
+        }
+        .user-msg {
+            background: #10b981;
+            color: #fff;
+            margin-left: auto;
+        }
+        .alert-msg {
+            background: #f87171;
+            color: #fff;
+            text-align: center;
+            font-style: italic;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl bg-gray-900 rounded-2xl shadow-lg p-6">
+        <h1 class="text-2xl font-bold text-center text-cyan-400 mb-4">🤖 AutoU - Assistente de Emails</h1>
+        <p class="text-center text-gray-300 mb-4">Assistente Gabriel Arcanjo Garrido - envie seu email para análise.</p>
+
+        <!-- Chat Window -->
+        <div id="chat" class="chat-box bg-gray-800 rounded-lg p-4 mb-4 h-96"></div>
+
+        <!-- Input -->
+        <div class="flex">
+            <input id="emailInput" type="text" placeholder="Digite ou cole o email aqui..." class="flex-1 p-3 rounded-l-xl bg-gray-700 text-white focus:outline-none">
+            <button onclick="sendEmail()" class="px-6 bg-cyan-500 hover:bg-cyan-600 text-white font-bold rounded-r-xl">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendEmail() {
+            const input = document.getElementById("emailInput");
+            const chat = document.getElementById("chat");
+            const text = input.value.trim();
+
+            if (!text) {
+                // Mensagem de alerta se tentar enviar vazio
+                chat.innerHTML += `<div class='alert-msg'>⚠️ Por favor, digite algum texto antes de enviar!</div>`;
+                chat.scrollTop = chat.scrollHeight;
+                return;
+            }
+
+            // Mostrar mensagem do usuário
+            chat.innerHTML += `<div class='user-msg'>👤 ${text}</div>`;
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                // Enviar para backend Flask
+                const response = await fetch("http://127.0.0.1:5000/process", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+
+                // Mostrar resposta do robô
+                chat.innerHTML += `
+                    <div class='bot-msg'>
+                        🤖 <b>Gabriel Arcanjo Garrido</b><br>
+                        <b>Categoria:</b> ${data.category}<br>
+                        <b>Resposta:</b> ${data.response}
+                    </div>
+                `;
+                chat.scrollTop = chat.scrollHeight;
+
+            } catch (err) {
+                chat.innerHTML += `<div class='alert-msg'>❌ Erro ao conectar com o servidor. Tente novamente.</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }
+        }
+
+        // Permitir enviar com Enter
+        document.getElementById("emailInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendEmail();
+        });
+    </script>
+</body>
+</html>
+<script src="script.js"></script>
